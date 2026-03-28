@@ -1,73 +1,34 @@
 #!/usr/bin/env python3
-"""min_heap — Binary min-heap from scratch (no heapq). Zero deps."""
-
+"""min_heap - Binary min-heap with decrease-key."""
+import sys
 class MinHeap:
-    def __init__(self):
-        self.data = []
-
-    def push(self, val):
-        self.data.append(val)
-        self._sift_up(len(self.data) - 1)
-
-    def pop(self):
-        if not self.data:
-            raise IndexError("empty heap")
-        self.data[0], self.data[-1] = self.data[-1], self.data[0]
-        val = self.data.pop()
-        if self.data:
-            self._sift_down(0)
-        return val
-
-    def peek(self):
-        if not self.data:
-            raise IndexError("empty heap")
-        return self.data[0]
-
-    def _sift_up(self, i):
-        while i > 0:
-            parent = (i - 1) // 2
-            if self.data[i] < self.data[parent]:
-                self.data[i], self.data[parent] = self.data[parent], self.data[i]
-                i = parent
-            else:
-                break
-
-    def _sift_down(self, i):
-        n = len(self.data)
+    def __init__(s):s.data=[];s.pos={}
+    def _swap(s,i,j):s.pos[s.data[i][1]]=j;s.pos[s.data[j][1]]=i;s.data[i],s.data[j]=s.data[j],s.data[i]
+    def _up(s,i):
+        while i>0:
+            p=(i-1)//2
+            if s.data[i][0]<s.data[p][0]:s._swap(i,p);i=p
+            else:break
+    def _down(s,i):
+        n=len(s.data)
         while True:
-            smallest = i
-            l, r = 2*i+1, 2*i+2
-            if l < n and self.data[l] < self.data[smallest]:
-                smallest = l
-            if r < n and self.data[r] < self.data[smallest]:
-                smallest = r
-            if smallest != i:
-                self.data[i], self.data[smallest] = self.data[smallest], self.data[i]
-                i = smallest
-            else:
-                break
-
-    def __len__(self):
-        return len(self.data)
-
-    def __bool__(self):
-        return bool(self.data)
-
-def heapsort(arr):
-    h = MinHeap()
-    for x in arr:
-        h.push(x)
-    return [h.pop() for _ in range(len(h))]
-
-def main():
-    h = MinHeap()
-    vals = [42, 15, 8, 23, 4, 16, 99, 1]
-    for v in vals:
-        h.push(v)
-    print(f"Heap after inserting {vals}:")
-    print(f"  Min: {h.peek()}, Size: {len(h)}")
-    print(f"  Extract all: {[h.pop() for _ in range(len(h))]}")
-    print(f"\nHeapsort [5,3,8,1,9,2]: {heapsort([5,3,8,1,9,2])}")
-
-if __name__ == "__main__":
-    main()
+            sm=i;l=2*i+1;r=2*i+2
+            if l<n and s.data[l][0]<s.data[sm][0]:sm=l
+            if r<n and s.data[r][0]<s.data[sm][0]:sm=r
+            if sm!=i:s._swap(i,sm);i=sm
+            else:break
+    def push(s,key,val):s.data.append((key,val));s.pos[val]=len(s.data)-1;s._up(len(s.data)-1)
+    def pop(s):
+        if not s.data:return None
+        s._swap(0,len(s.data)-1);item=s.data.pop();del s.pos[item[1]];
+        if s.data:s._down(0)
+        return item
+    def decrease_key(s,val,new_key):
+        i=s.pos[val];s.data[i]=(new_key,val);s._up(i)
+    def __len__(s):return len(s.data)
+    def __bool__(s):return bool(s.data)
+if __name__=="__main__":
+    h=MinHeap();items=[(5,"e"),(3,"c"),(8,"h"),(1,"a"),(4,"d"),(7,"g")]
+    for k,v in items:h.push(k,v)
+    print("Heap extract order:")
+    while h:k,v=h.pop();print(f"  {v}: {k}")
